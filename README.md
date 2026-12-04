@@ -81,8 +81,13 @@ rm -rf out
 
 ## Acknowledgments
 
-Inspired by ECPI University's *Epic Final Project*. Developed as an independent educational and creative project.
+Inspired by ECPI University's *Epic Final Project*. Developed as an independent, educational, and creative project.
 
 ## License
 
-License information will be added as the project develops.
+MIT
+
+---
+
+<sub>**Artwork Attribution:** Visual artwork featured in this project was created with generative AI assistance under human creative direction. AI-generated imagery is used for illustrative and promotional purposes.</sub>
+
