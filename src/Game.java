@@ -2,10 +2,12 @@ public class Game {
 
     private final Player player;
     private boolean running;
+    private GameMode gameMode;
+
 
     public Game() {
-        this.player = new Player("IPCE");
-        this.player.setGameMode(GameMode.MENU);
+        this.player = new Player(new IPCE());
+        this.gameMode = GameMode.MENU;
     }
 
     public void start() {
@@ -13,8 +15,10 @@ public class Game {
 
         System.out.println("The Ecpium Chronicles");
         System.out.println("--------------------");
-        System.out.println("Initializing " + player.getName() + "...");
-        System.out.println("Level: " + player.getLevel());
+
+        Character character = player.getCharacter();
+        System.out.println("Initializing " + character.getName() + "...");
+        System.out.println("Level: " + character.getLevel());
 
         while (running) {
             update();
@@ -28,6 +32,14 @@ public class Game {
 
     public Player getPlayer() {
         return player;
+    }
+
+    public GameMode getGameMode() {
+        return gameMode;
+    }
+
+    public void setGameMode(GameMode gameMode) {
+        this.gameMode = gameMode;
     }
 }
 

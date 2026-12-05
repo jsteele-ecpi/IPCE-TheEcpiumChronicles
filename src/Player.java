@@ -1,17 +1,17 @@
-public class Player extends Character {
+public class Player {
 
-    private GameMode gameMode;
+    private Character character;
 
-    public Player(String name) {
-        super(name);
+    public Player(Character character) {
+        this.character = character;
     }
 
-    public GameMode getGameMode() {
-        return gameMode;
+    public Character getCharacter() {
+        return character;
     }
 
-    public void setGameMode(GameMode gameMode) {
-        this.gameMode = gameMode;
+    public void setCharacter(Character character) {
+        this.character = character;
     }
 }
 
