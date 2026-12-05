@@ -4,6 +4,9 @@ import engine.dialogue.Portrait;
 import engine.terminal.Screen;
 import engine.terminal.Crawl;
 import java.util.List;
+import engine.markup.Parser;
+import java.nio.file.Path;
+import java.io.IOException;
 
 public class Game {
 
@@ -23,17 +26,17 @@ public class Game {
         Screen screen = new Screen(80, 25);
         Renderer renderer = new Renderer();
 
-        List<String> prologue = List.of(
-            "THE AGE OF KNOWLEDGE",
-            "",
-            "There was an age when mankind",
-            "built wonders beyond the reach",
-            "of kings.",
-            "",
-            "Cities rose above the clouds.",
-            "",
-            "Yet something was lost."
-        );
+        List<String> prologue;
+
+        try {
+            prologue = Parser.read(
+                Path.of("assets/story/prologue/opening.eml")
+            );
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                "Unable to load opening cinematic.", e
+            );
+        }
 
         Crawl crawl = new Crawl(
             screen,
@@ -48,6 +51,31 @@ public class Game {
 
             crawl.play();
 
+            screen.clear();
+
+            screen.write(10, 5, "IPCE: THE ECPIUM CHRONICLES");
+
+            screen.write(
+                10, 8,
+                "SYSTEM ONLINE",
+                0x8BC7D9
+            );
+
+            screen.write(
+                10, 10,
+                "PROJECT TERMINATED",
+                0xCF7777
+            );
+
+            screen.write(
+                10, 12,
+                "THE AGE OF KNOWLEDGE",
+                0xEACB86
+            );
+
+            renderer.render(screen);
+
+            Thread.sleep(10000);
 
             screen.clear();
 
