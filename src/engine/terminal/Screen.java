@@ -1,4 +1,3 @@
-
 package engine.terminal;
 
 import java.util.Arrays;
@@ -7,7 +6,7 @@ public final class Screen {
 
     private final int width;
     private final int height;
-    private final char[][] buffer;
+    private final Pixel[][] buffer;
 
     public Screen(int width, int height) {
         if (width <= 0 || height <= 0) {
@@ -18,7 +17,7 @@ public final class Screen {
 
         this.width = width;
         this.height = height;
-        this.buffer = new char[height][width];
+        this.buffer = new Pixel[height][width];
 
         clear();
     }
@@ -32,30 +31,55 @@ public final class Screen {
     }
 
     public void clear() {
-        fill(' ');
+        fill(new Pixel(' '));
     }
 
-    public void fill(char character) {
-        for (char[] row : buffer) {
-            Arrays.fill(row, character);
+    public void fill(Pixel pixel) {
+        for (Pixel[] row : buffer) {
+            Arrays.fill(row, pixel);
         }
     }
 
-    public void put(int x, int y, char character) {
+    // convenient shorthand for filling the screen with a single character
+    public void fill(char character) {
+        fill(new Pixel(character));
+    }
+
+    public void put(int x, int y, Pixel pixel) {
         if (x < 0 || x >= width || y < 0 || y >= height) {
             return;
         }
 
-        buffer[y][x] = character;
+        buffer[y][x] = pixel;
     }
 
+    
     public void write(int x, int y, String text) {
-        if (text == null) {
+        if (text == null) { return; }
+
+        int column = x;
+
+        for (int codePoint : text.codePoints().toArray()) {
+            if (Character.isBmpCodePoint(codePoint)) {
+                put(column, y, new Pixel((char) codePoint));
+            } else {
+                put(column, y, new Pixel('?'));
+            }
+
+            column++;
+        }
+    }
+
+
+    public void art(int x, int y, String artwork) {
+        if (artwork == null || artwork.isEmpty()) {
             return;
         }
 
-        for (int i = 0; i < text.length(); i++) {
-            put(x + i, y, text.charAt(i));
+        String[] lines = artwork.split("\\R", -1);
+
+        for (int row = 0; row < lines.length; row++) {
+            write(x, y + row, lines[row]);
         }
     }
 
@@ -73,7 +97,9 @@ public final class Screen {
             new StringBuilder(height * (width + 1));
 
         for (int y = 0; y < height; y++) {
-            result.append(buffer[y]);
+            for (int x = 0; x < width; x++) {
+                result.append(buffer[y][x].symbol());
+            }
 
             if (y < height - 1) {
                 result.append('\n');
