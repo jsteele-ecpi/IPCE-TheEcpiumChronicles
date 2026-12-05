@@ -19,6 +19,10 @@ public class Game {
         Character character = player.getCharacter();
         System.out.println("Initializing " + character.getName() + "...");
         System.out.println("Level: " + character.getLevel());
+        System.out.println("HP: " + character.getStats().getHp());
+        System.out.println("MP: " + character.getStats().getMp());
+        System.out.println("EP: " + character.getStats().getEp());
+        System.out.println("TEMP: " + character.getStats().getTemp());
 
         while (running) {
             update();
