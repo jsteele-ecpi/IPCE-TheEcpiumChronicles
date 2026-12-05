@@ -1,5 +1,5 @@
 import engine.terminal.Screen;
-import engine.terminal.Ansi;
+import engine.terminal.Renderer;
 
 public class Game {
 
@@ -17,19 +17,20 @@ public class Game {
         running = true;
 
         Screen screen = new Screen(80, 25);
-
-        screen.center(8, "IPCE: THE ECPIUM CHRONICLES");
-        screen.center(12, "THE AGE OF KNOWLEDGE");
-        screen.write(2, 23, "PROLOGUE / 01");
+        Renderer renderer = new Renderer();
 
         try {
-            System.out.print(Ansi.HIDE_CURSOR);
-            System.out.print(Ansi.CLEAR + Ansi.HOME);
-            System.out.print(Ansi.foreground(234, 203, 134));
-            System.out.print(screen.frame());
+            renderer.begin();
+            renderer.color(234, 203, 134);
+
+            screen.center(8, "IPCE: THE ECPIUM CHRONICLES");
+            screen.center(12, "THE AGE OF KNOWLEDGE");
+            screen.write(2, 23, "PROLOGUE / 01");
+
+            renderer.render(screen);
+
         } finally {
-            System.out.print(Ansi.RESET + Ansi.SHOW_CURSOR);
-            System.out.flush();
+            renderer.end();
         }
 
         // System.out.println("The Ecpium Chronicles");
