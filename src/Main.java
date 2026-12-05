@@ -14,19 +14,29 @@ public class Main {
         if (Arrays.asList(args).contains(DEBUG)
             || Arrays.asList(args).contains(TERMINAL_CHILD)) {
 
-            try {
-                Game game = new Game();
-                game.start();
-            } catch (IOException | InterruptedException e) {
-                System.err.println("Error occurred while starting the game: " + e.getMessage());
-            }
-
             // try {
-            //     engine.input.WinInput.test();
-            // } catch (Throwable e) {
-            //     e.printStackTrace();
+            //     Game game = new Game();
+            //     game.start();
+            // } catch (IOException | InterruptedException e) {
+            //     System.err.println("Error occurred while starting the game: " + e.getMessage());
             // }
-            // return;
+
+            try (engine.input.WinInput input = new engine.input.WinInput()) {
+
+                System.out.println("Press keys. ESC exits.");
+
+                while (true) {
+
+                    int key = input.poll();
+                    if (key == 27) { break; }
+                    if (key != -1) { System.out.println("Key: " + key); }
+                    Thread.sleep(16);
+                }
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return;
         }
 
         try {

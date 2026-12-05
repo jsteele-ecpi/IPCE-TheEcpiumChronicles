@@ -6,7 +6,6 @@ import java.lang.invoke.MethodHandle;
 public final class WinInput implements AutoCloseable {
 
     private static final Linker LINKER = Linker.nativeLinker();
-
     private static final SymbolLookup KERNEL =
         SymbolLookup.libraryLookup( "kernel32", Arena.global());
 
@@ -17,6 +16,7 @@ public final class WinInput implements AutoCloseable {
     private static final int ENABLE_MOUSE_INPUT = 0x0010;
     private static final int ENABLE_WINDOW_INPUT = 0x0008;
 
+    // MethodHandles's for Windows API functions
     private static final MethodHandle GET_STDIN = function(
         "GetStdHandle",
         FunctionDescriptor.of(
@@ -65,7 +65,9 @@ public final class WinInput implements AutoCloseable {
     private final Arena arena = Arena.ofConfined();
     private final MemorySegment handle;
     private final int originalMode;
-
+    private final MemorySegment count;
+    private final MemorySegment read;
+    private final MemorySegment event;
     private boolean closed;
 
     public WinInput() {
@@ -77,44 +79,42 @@ public final class WinInput implements AutoCloseable {
             MemorySegment mode = arena.allocate(ValueLayout.JAVA_INT);
 
             if ((int) GET_MODE.invokeExact(handle, mode) == 0) {
-                throw new IllegalStateException(
-                    "Unable to read console mode."
-                );
+                throw new IllegalStateException("Unable to read console mode.");
             }
 
+            // save the original mode so we can restore it later
             originalMode = mode.get(ValueLayout.JAVA_INT, 0);
 
+            // allocate {REUSABLE} memory for count, read, and event segments
+            // count and read are single integers, event is a struct of 20 bytes
+            count = arena.allocate(ValueLayout.JAVA_INT);
+            read = arena.allocate(ValueLayout.JAVA_INT);
+            event = arena.allocate(20, 4);
+
             int raw = originalMode
+                // disable line, echo, mouse, and window input
                 & ~ENABLE_LINE_INPUT & ~ENABLE_ECHO_INPUT
                 & ~ENABLE_MOUSE_INPUT & ~ENABLE_WINDOW_INPUT;
 
+            // set the console mode to raw input
             if ((int) SET_MODE.invokeExact(handle, raw) == 0) {
-                throw new IllegalStateException(
-                    "Unable to configure console input."
-                );
+                throw new IllegalStateException("Unable to configure console input.");
             }
 
         } catch (Throwable e) {
             arena.close();
             throw new IllegalStateException(
-                "Unable to initialize Windows input.", e
+                "[ERR]Unable to initialize Windows input.", e
             );
         }
     }
 
     public int poll() {
         if (closed) {
-            throw new IllegalStateException(
-                "Input has already been closed."
-            );
+            throw new IllegalStateException("Input has already been closed.");
         }
 
         try {
-            MemorySegment count = arena.allocate(ValueLayout.JAVA_INT);
-            MemorySegment read = arena.allocate(ValueLayout.JAVA_INT);
-
-            // Windows INPUT_RECORD is 20 bytes.
-            MemorySegment event = arena.allocate(20, 4);
 
             while (true) {
                 if ((int) EVENT_COUNT.invokeExact(handle, count) == 0) {
@@ -157,18 +157,21 @@ public final class WinInput implements AutoCloseable {
     @Override
     public void close() {
         if (closed) { return; }
-
         closed = true;
 
         try {
-            SET_MODE.invokeExact(handle, originalMode);
+            int result = (int) SET_MODE.invokeExact(handle, originalMode);
+
+            if (result == 0) { throw new IllegalStateException(
+                    "Unable to restore console mode."
+                );
+            }
+
         } catch (Throwable e) {
             throw new IllegalStateException(
-                "Unable to restore console mode.", e
+                "Windows input cleanup failed.", e
             );
-        } finally {
-            arena.close();
-        }
+        } finally { arena.close(); }
     }
 
     private static MethodHandle function(
