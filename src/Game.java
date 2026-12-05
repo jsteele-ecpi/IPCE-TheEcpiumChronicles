@@ -1,5 +1,7 @@
-import engine.terminal.Screen;
+import engine.dialogue.DialogueBox;
 import engine.terminal.Renderer;
+import engine.dialogue.Portrait;
+import engine.terminal.Screen;
 import engine.terminal.Crawl;
 import java.util.List;
 
@@ -52,6 +54,52 @@ public class Game {
         } finally {
             renderer.end();
         }
+
+        Portrait ipce = new Portrait(
+            "      ______",
+            "     /      \\",
+            "    |  o     |",
+            "    |     __/",
+            "     \\______/"
+        );
+
+        try {
+            renderer.begin();
+            renderer.color(234, 203, 134);
+
+            ipce.draw(screen, 8, 5);
+
+            screen.write(30, 7, "IPCE");
+            screen.write(30, 9, "Where is everyone?");
+
+            renderer.render(screen);
+
+            Thread.sleep(3000);
+
+            screen.clear();
+
+            DialogueBox dialogue = new DialogueBox(
+                4, 15, 72, 8
+            );
+
+            ipce.draw(screen, 8, 5);
+
+            dialogue.draw(
+                screen,
+                "IPCE",
+                "Where is everyone? I am still functional."
+            );
+
+            renderer.render(screen);
+            Thread.sleep(3000);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+
+        } finally {
+            renderer.end();
+        }
+
 
         while (running) {
             update();

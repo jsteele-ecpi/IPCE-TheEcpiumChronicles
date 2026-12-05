@@ -6,7 +6,7 @@ import java.util.concurrent.locks.LockSupport;
 
 public final class Crawl {
 
-    private static final int FPS = 60;     // Frames per second
+    private static final int FPS = 120;     // Frames per second
     private static final int RPS = 2; // Rows per second
 
     private final Screen screen;
