@@ -6,13 +6,20 @@ import java.util.Arrays;
 
 public class Main {
 
+    private static final String DEBUG = "--debug";
     private static final String TERMINAL_CHILD = "--terminal-child";
 
     public static void main(String[] args) {
 
-        if (Arrays.asList(args).contains(TERMINAL_CHILD)) {
-            new Game().start();
-            return;
+        if (Arrays.asList(args).contains(DEBUG)
+            || Arrays.asList(args).contains(TERMINAL_CHILD)) {
+
+            try {
+                Game game = new Game();
+                game.start();
+            } catch (IOException | InterruptedException e) {
+                System.err.println("Error occurred while starting the game: " + e.getMessage());
+            }
         }
 
         try {
@@ -38,11 +45,15 @@ public class Main {
             .title("IPCE: The Ecpium Chronicles")
             .directory(Path.of("."))
             .command(
-                java,
-                "-cp",
-                classpath,
-                Main.class.getName(),
-                TERMINAL_CHILD
+                "cmd.exe",
+                "/c",
+                "chcp 65001 >nul && \"" + java + "\" "
+                    + "-Dfile.encoding=UTF-8 "
+                    + "-Dstdout.encoding=UTF-8 "
+                    + "-Dstderr.encoding=UTF-8 "
+                    + "-cp \"" + classpath + "\" "
+                    + Main.class.getName() + " "
+                    + TERMINAL_CHILD
             )
             .launch();
     }
