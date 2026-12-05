@@ -2,31 +2,23 @@ import engine.terminal.Renderer;
 import engine.terminal.Screen;
 import engine.terminal.Crawl;
 import java.util.List;
-
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
-
 import engine.markup.Parser;
 import java.nio.file.Path;
 import java.io.IOException;
 import engine.audio.Audio;
-import engine.terminal.Art;
 import engine.terminal.Animation;
 import engine.audio.Music;
-import java.nio.file.Path;
 
 public class Game {
 
     private final Player player;
     private boolean running;
     private GameMode gameMode;
-    private int tick;
-
-
     public Game() {
         this.player = new Player(new IPCE());
         this.gameMode = GameMode.MENU;
-        this.tick = 0;
     }
 
     public void start() throws IOException, InterruptedException{
@@ -129,7 +121,7 @@ public class Game {
             }
 
             try {
-                // crawl.play();
+                crawl.play();
                 Thread.sleep(100); // Simulate a frame delay
             } finally {
                 if (music != null) {
@@ -208,7 +200,6 @@ public class Game {
             running = false;
         } finally {
             // renderer.end();
-            tick++;
         }
         
         // Console console = new Console();
