@@ -20,6 +20,13 @@ public class Main {
             } catch (IOException | InterruptedException e) {
                 System.err.println("Error occurred while starting the game: " + e.getMessage());
             }
+
+            // try {
+            //     engine.input.WinInput.test();
+            // } catch (Throwable e) {
+            //     e.printStackTrace();
+            // }
+            // return;
         }
 
         try {
@@ -29,7 +36,7 @@ public class Main {
                 "Unable to launch IPCE terminal: " + e.getMessage()
             );
         }
-    }
+    } //end main()
 
     private static void launchGame() throws IOException {
 
@@ -48,13 +55,18 @@ public class Main {
                 "cmd.exe",
                 "/c",
                 "chcp 65001 >nul && \"" + java + "\" "
+                    //ignore native access warnings
+                    + "--enable-native-access=ALL-UNNAMED "
+                    //Use UTF-8 encoding for input/output streams
                     + "-Dfile.encoding=UTF-8 "
                     + "-Dstdout.encoding=UTF-8 "
                     + "-Dstderr.encoding=UTF-8 "
+                    //Set the classpath and main class
                     + "-cp \"" + classpath + "\" "
                     + Main.class.getName() + " "
+                    //Pass the terminal child argument; indicates child process
                     + TERMINAL_CHILD
             )
-            .launch();
+            .launch(); // fire it up!
     }
 }

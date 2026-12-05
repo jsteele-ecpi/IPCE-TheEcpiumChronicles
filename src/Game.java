@@ -47,10 +47,11 @@ public class Game {
             Animation boot = new Animation(140)
                 // .addRange("assets/img/boot/boot_anim3", "frame", 1, 12)
                 // .addRange("assets/img/boot/boot_anim3", "frame", 12, 1);
+
                 // .addRange("assets/img/boot/boot_anim2", "frame", 1, 24);
                 .addRange(
                     "assets/img/boot/boot_anim4",
-                     "frame", 1, 12, true
+                    "frame", 1, 24, true
                 );
 
 
@@ -72,7 +73,6 @@ public class Game {
             e.printStackTrace();
             Thread.sleep(10000);
         }
-
 
         List<String> prologue;
 
@@ -108,7 +108,7 @@ public class Game {
 
                 music.crossfade(2000);
                 music.volume(0.25);
-                // music.play();
+                music.play();
 
             } catch (IOException |
                     UnsupportedAudioFileException |
