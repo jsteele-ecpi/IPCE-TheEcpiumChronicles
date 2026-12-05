@@ -70,6 +70,16 @@ public final class Screen {
         }
     }
 
+    public void write(int x, int y, String text, int color) {
+        if (text == null) {
+            return;
+        }
+
+        for (int i = 0; i < text.length(); i++) {
+            put(x + i, y, new Pixel(text.charAt(i), color));
+        }
+    }
+
 
     public void art(int x, int y, String artwork) {
         if (artwork == null || artwork.isEmpty()) {
@@ -107,6 +117,16 @@ public final class Screen {
         }
 
         return result.toString();
+    }
+
+    public Pixel get(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            throw new IndexOutOfBoundsException(
+                "Pixel coordinates outside screen."
+            );
+        }
+
+        return buffer[y][x];
     }
 }
 
