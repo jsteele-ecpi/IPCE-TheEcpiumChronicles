@@ -19,6 +19,8 @@ public final class TermLaunch extends Launch {
     private Path directory;
     private List<String> command = List.of();
     private boolean keepOpen;
+    private int cols = 80;
+    private int rows = 25;
 
     public TermLaunch(Mode mode) {
         this.mode = java.util.Objects.requireNonNull(mode);
@@ -68,10 +70,13 @@ public final class TermLaunch extends Launch {
         List<String> args = new ArrayList<>();
 
         args.add("wt.exe");
-        args.add(mode == Mode.WINDOW ? "-w" : "new-tab");
-
         if (mode == Mode.WINDOW) {
+            args.add("-w");
             args.add("new");
+            args.add("--size");
+            args.add(cols + "," + rows);
+            args.add("new-tab");
+        } else {
             args.add("new-tab");
         }
 
