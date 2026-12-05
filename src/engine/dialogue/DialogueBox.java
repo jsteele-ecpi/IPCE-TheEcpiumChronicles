@@ -1,5 +1,6 @@
 package engine.dialogue;
 
+import engine.terminal.Pixel;
 import engine.terminal.Screen;
 import java.util.Objects;
 
@@ -42,8 +43,8 @@ public final class DialogueBox {
             "+" + "-".repeat(width - 2) + "+");
 
         for (int row = 1; row < height - 1; row++) {
-            screen.put(x, y + row, '|');
-            screen.put(x + width - 1, y + row, '|');
+            screen.put(x, y + row, new Pixel('|'));
+            screen.put(x + width - 1, y + row, new Pixel('|'));
         }
 
         screen.write(x, y + height - 1,
