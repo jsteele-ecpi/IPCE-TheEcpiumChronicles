@@ -35,36 +35,29 @@ public final class Animation {
     }
 
     public Animation addRange(
-            String directory, String prefix, int from, int to
-        ) throws IOException {
+        String directory, String prefix, int from, int to,
+        boolean reverse, String ext
+    ) throws IOException {
 
         int step = from <= to ? 1 : -1;
 
         for (int i = from; ; i += step) {
             String filename = String.format(
-                "%s/%s%02d.txt", directory, prefix, i
+                "%s/%s%02d%s", directory, prefix, i, ext
             );
 
             add(filename);
-            if (i == to) { break;}
+            if (i == to) break;
         }
 
-        return this;
-    }
-    
-    // overloaded addRange method to support reverse playback of the animation
-    public Animation addRange(
-            String directory,
-            String prefix,
-            int from,
-            int to,
-            boolean reverse) throws IOException {
-
-        addRange(directory, prefix, from, to);
-
         if (reverse && from != to) {
-            int step = from < to ? 1 : -1;
-            addRange(directory, prefix, to - step, from);
+            for (int i = to - step; i != from - step; i -= step) {
+                String filename = String.format(
+                    "%s/%s%02d%s", directory, prefix, i, ext
+                );
+
+                add(filename);
+            }
         }
 
         return this;

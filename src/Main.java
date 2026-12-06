@@ -1,5 +1,5 @@
 import engine.launch.TermLaunch;
-import engine.input.*;
+// import engine.input.*;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -14,39 +14,39 @@ public class Main {
         if (Arrays.asList(args).contains(DEBUG)
             || Arrays.asList(args).contains(TERMINAL_CHILD)) {
 
-            // try {
-            //     Game game = new Game();
-            //     game.start();
-            // } catch (IOException | InterruptedException e) {
-            //     System.err.println("Error occurred while starting the game: " + e.getMessage());
-            // }
-
-            try (Input input = new Input()) {
-
-                System.out.println("IPCE INPUT TEST");
-                System.out.println("Press keys. ESC exits.");
-
-                while (true) {
-
-                    KeyEvent event = input.poll();
-                    if (event != null) { 
-                        System.out.println(event);
-                        if (event.key() == KeyEvent.Key.ESCAPE) { break; }
-                    }
-                    Thread.sleep(16);
-                }
-
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                try {
-                    Thread.sleep(10000);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                }
+            try {
+                Game game = new Game();
+                game.start();
+            } catch (IOException | InterruptedException e) {
+                System.err.println("Error occurred while starting the game: " + e.getMessage());
             }
+
+            // try (Input input = new Input()) {
+
+            //     System.out.println("IPCE INPUT TEST");
+            //     System.out.println("Press keys. ESC exits.");
+
+            //     while (true) {
+
+            //         KeyEvent event = input.poll();
+            //         if (event != null) { 
+            //             System.out.println(event);
+            //             if (event.key() == KeyEvent.Key.ESCAPE) { break; }
+            //         }
+            //         Thread.sleep(16);
+            //     }
+
+            // } catch (InterruptedException e) {
+            //     Thread.currentThread().interrupt();
+
+            // } catch (Exception e) {
+            //     e.printStackTrace();
+            //     try {
+            //         Thread.sleep(10000);
+            //     } catch (InterruptedException ie) {
+            //         Thread.currentThread().interrupt();
+            //     }
+            // }
             return;
         }
 

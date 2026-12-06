@@ -1,6 +1,7 @@
 import engine.terminal.Renderer;
 import engine.terminal.Screen;
-import engine.terminal.Crawl;
+// import engine.terminal.Crawl;
+import engine.terminal.Pixel;
 import java.util.List;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -10,6 +11,9 @@ import java.io.IOException;
 import engine.audio.Audio;
 import engine.terminal.Animation;
 import engine.audio.Music;
+import engine.input.Input;
+import engine.input.KeyEvent;
+// import engine.input.KeyEvent.Key;
 
 public class Game {
 
@@ -23,7 +27,7 @@ public class Game {
 
     public void start() throws IOException, InterruptedException{
         running = true;
-
+        List<String> prologue;
         Screen screen = new Screen(80, 25);
         Renderer renderer = new Renderer();
         renderer.begin();
@@ -32,49 +36,27 @@ public class Game {
         //opening boot scene with sfx and animation of the signal logo
         try (Audio audio = new Audio()) {
 
-            // Animation bootfx = new Animation(300)
-            //     .add("assets/img/boot/frame01.txt")
-            //     .add("assets/img/boot/frame02.txt")
-            //     .add("assets/img/boot/frame03.txt")
-            //     .add("assets/img/boot/frame04.txt")
-            //     .add("assets/img/boot/frame05.txt")
-            //     .add("assets/img/boot/frame05.txt")
-            //     .add("assets/img/boot/frame04.txt")
-            //     .add("assets/img/boot/frame03.txt")
-            //     .add("assets/img/boot/frame02.txt")
-            //     .add("assets/img/boot/frame01.txt");
-
-            Animation boot = new Animation(140)
-                // .addRange("assets/img/boot/boot_anim3", "frame", 1, 12)
-                // .addRange("assets/img/boot/boot_anim3", "frame", 12, 1);
-
-                // .addRange("assets/img/boot/boot_anim2", "frame", 1, 24);
+            Animation boot = new Animation(120)
                 .addRange(
                     "assets/img/boot/boot_anim4",
-                    "frame", 1, 24, true
+                    "frame", 1, 24, true, ".txt"
                 );
-
 
             Thread.sleep(100); // Simulate a frame delay
 
-            
+            //testing if audio will play better after boot sequence
             audio.play(
-                Path.of("assets/audio/sfx/ipce-boot.wav"),
+                Path.of("assets/audio/sfx/ipce-awaken.wav"),
                 false
             );
             
-            // bootfx.play(screen, renderer);
+            Thread.sleep(500);
             boot.play(screen, renderer);
-
-            // renderer.render(screen);
-            Thread.sleep(1000);
 
         } catch (Exception e) {
             e.printStackTrace();
             Thread.sleep(10000);
         }
-
-        List<String> prologue;
 
         try {
             prologue = Parser.read(
@@ -86,12 +68,12 @@ public class Game {
             );
         }
 
-        Crawl crawl = new Crawl(
-            screen,
-            renderer,
-            prologue
-            //180
-        );
+        // Crawl crawl = new Crawl(
+        //     screen,
+        //     renderer,
+        //     prologue
+        //     //180
+        // );
 
         try {
             
@@ -108,7 +90,7 @@ public class Game {
 
                 music.crossfade(2000);
                 music.volume(0.25);
-                music.play();
+                // music.play();
 
             } catch (IOException |
                     UnsupportedAudioFileException |
@@ -121,7 +103,7 @@ public class Game {
             }
 
             try {
-                crawl.play();
+                // crawl.play();
                 Thread.sleep(100); // Simulate a frame delay
             } finally {
                 if (music != null) {
@@ -163,59 +145,89 @@ public class Game {
     }
 
     private void update() {
-        // Game logic will go here.
+
+        // Placeholder for game update logic
+        // For example, you could check for user input, update game state, etc.
         Screen screen = new Screen(80, 25);
         Renderer renderer = new Renderer();
         renderer.begin();
         renderer.color(234, 203, 134);
+        screen.clear();
 
         try {
+            
+            
+            Animation opening = new Animation(140).addRange(
+                "assets/anims/test/opening80x25/plain",
+                "frame_", 1, 24, true, ".txt"
+            );
+            
+            opening.play(screen, renderer);
             screen.clear();
-            renderer.render(screen);
-
-            // Placeholder for game update logic
-            // For example, you could check for user input, update game state, etc.
             screen.write(10, 5, "IPCE: THE ECPIUM CHRONICLES");
-
             screen.write( 10, 8, "SYSTEM ONLINE", 0x8BC7D9 );
-
-            screen.write(
-                10, 10,
-                "PROJECT TERMINATED",
-                0xCF7777
-            );
-
-            screen.write(
-                10, 12,
-                "THE AGE OF KNOWLEDGE",
-                0xEACB86
-            );
-
+            screen.write( 10, 10, "PROJECT TERMINATED", 0xCF7777);
+            // screen.write(10, 12, "THE AGE OF KNOWLEDGE", 0xEACB86);
+            
             renderer.render(screen);
+            Thread.sleep(3000);
+            
+            try (Input input = new Input()) {
 
+                int x = 40;
+                int y = 12;
+
+                while (running) {
+                    KeyEvent event = input.poll();
+
+                    if (event != null && event.pressed()) {
+                        switch (event.key()) {
+                            case W, UP -> y = Math.max(0, y - 1);
+                            case S, DOWN -> y = Math.min(screen.height() - 1, y + 1);
+                            case A, LEFT -> x = Math.max(0, x - 1);
+                            case D, RIGHT -> x = Math.min(screen.width() - 1, x + 1);
+                            case ESCAPE -> running = false;
+                            default -> {}
+                        }
+                    }
+
+                    screen.clear();
+                    // if (!running) { break; }
+                    
+                    screen.put(x, y, new Pixel('@', 0xEACB86));
+                    screen.write(2, 1, "IPCE // MOVEMENT TEST");
+                    screen.write(2, 23, "WASD / ARROWS: MOVE   ESC: EXIT");
+
+                    renderer.render(screen);
+
+                    Thread.sleep(33);
+                }
+            }
 
             Thread.sleep(100); // Simulate a frame delay
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            running = false;
+
+        } catch (IOException e) {
+            System.err.println(
+                "Error occurred during game update: " + e.getMessage()
+            );
+
         } finally {
-            // renderer.end();
-        }
-        
-        // Console console = new Console();
-        // console.readInput();
+            
+            try {
+                screen.clear();
+                screen.write(10, 5, "Thank you for playing IPCE: The Ecpium Chronicles!");
+                screen.write( 10, 8, "SYSTEM OFFLINE", 0x8BC7D9 );
+                renderer.render(screen);
+                Thread.sleep(5000); // Simulate a frame delay
+                renderer.end();
 
-        try {
-            screen.write(10, 5, "Thank you for playing IPCE: The Ecpium Chronicles!");
-            screen.write( 10, 8, "SYSTEM OFFLINE", 0x8BC7D9 );
-            Thread.sleep(10000); // Simulate a frame delay
-            renderer.end();
-
-        }  catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        running = false;
-    }
+            }  catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        } 
+    } // end update()
 
     public Player getPlayer() {
         return player;
