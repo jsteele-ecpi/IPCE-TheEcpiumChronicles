@@ -1,5 +1,5 @@
 import engine.launch.TermLaunch;
-
+import engine.input.*;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -21,20 +21,31 @@ public class Main {
             //     System.err.println("Error occurred while starting the game: " + e.getMessage());
             // }
 
-            try (engine.input.WinInput input = new engine.input.WinInput()) {
+            try (Input input = new Input()) {
 
+                System.out.println("IPCE INPUT TEST");
                 System.out.println("Press keys. ESC exits.");
 
                 while (true) {
 
-                    int key = input.poll();
-                    if (key == 27) { break; }
-                    if (key != -1) { System.out.println("Key: " + key); }
+                    KeyEvent event = input.poll();
+                    if (event != null) { 
+                        System.out.println(event);
+                        if (event.key() == KeyEvent.Key.ESCAPE) { break; }
+                    }
                     Thread.sleep(16);
                 }
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                try {
+                    Thread.sleep(10000);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
             }
             return;
         }
