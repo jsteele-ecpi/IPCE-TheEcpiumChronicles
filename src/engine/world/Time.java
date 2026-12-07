@@ -1,6 +1,6 @@
 package engine.world;
 
-import engine.time.TimeSource;
+import engine.TimeSource;
 
 public class Time implements TimeSource {
     
