@@ -2,7 +2,7 @@ package engine.thing;
 
 // import engine.world.Weather;
 
-public abstract class Thing {
+public class Thing {
 
     private long id;
     private String name;
