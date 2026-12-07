@@ -1,3 +1,5 @@
+package entity;
+
 public abstract class Character extends Entity {
 
     private int level;
