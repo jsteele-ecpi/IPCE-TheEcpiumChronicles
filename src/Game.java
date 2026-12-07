@@ -1,5 +1,7 @@
 import engine.terminal.Renderer;
 import engine.terminal.Screen;
+import entity.IPCE;
+import entity.Player;
 // import engine.terminal.Crawl;
 import engine.terminal.Pixel;
 import java.util.List;
