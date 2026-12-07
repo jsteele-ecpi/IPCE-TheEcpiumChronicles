@@ -15,103 +15,114 @@ import engine.terminal.Animation;
 import engine.audio.Music;
 import engine.input.Input;
 import engine.input.KeyEvent;
-// import engine.input.KeyEvent.Key;
+import engine.Coordinate.Coord;
 
 public class Game {
 
     private final Player player;
+    private final Screen screen;
+    private final Renderer renderer;
+    private final Input input;
+
+    private Coord dbgPos = new Coord(40, 12);
+
     private boolean running;
     private GameMode gameMode;
+
     public Game() {
         this.player = new Player(new IPCE());
-        this.gameMode = GameMode.MENU;
+        this.screen = new Screen(80, 25);
+        this.renderer = new Renderer();
+        this.input = new Input();
+        this.gameMode = GameMode.DEBUG;
+        // this.gameMode = GameMode.INITIALIZATION;
     }
 
     public void start() throws IOException, InterruptedException{
         running = true;
         List<String> prologue;
-        Screen screen = new Screen(80, 25);
-        Renderer renderer = new Renderer();
         renderer.begin();
         renderer.color(234, 203, 134);
 
         //opening boot scene with sfx and animation of the signal logo
-        try (Audio audio = new Audio()) {
+        // try (Audio audio = new Audio()) {
 
-            Animation boot = new Animation(120)
-                .addRange(
-                    "assets/img/boot/boot_anim4",
-                    "frame", 1, 24, true, ".txt"
-                );
+        //     Animation boot = new Animation(120)
+        //         .addRange(
+        //             "assets/img/boot/boot_anim4",
+        //             "frame", 1, 24, true, ".txt"
+        //         );
 
-            Thread.sleep(100); // Simulate a frame delay
+        //     Thread.sleep(100); // Simulate a frame delay
 
-            //testing if audio will play better after boot sequence
-            audio.play(
-                Path.of("assets/audio/sfx/ipce-awaken.wav"),
-                false
-            );
+        //     //testing if audio will play better after boot sequence
+        //     audio.play(
+        //         Path.of("assets/audio/sfx/ipce-awaken.wav"),
+        //         false
+        //     );
             
-            Thread.sleep(500);
-            boot.play(screen, renderer);
+        //     Thread.sleep(500);
+        //     boot.play(screen, renderer);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            Thread.sleep(10000);
-        }
+        // } catch (Exception e) {
+        //     e.printStackTrace();
+        //     Thread.sleep(10000);
+        // }
 
-        try {
-            prologue = Parser.read(
-                Path.of("assets/story/prologue/opening.eml")
-            );
-        } catch (IOException e) {
-            throw new IllegalStateException(
-                "Unable to load opening cinematic.", e
-            );
-        }
+        // try {
+        //     prologue = Parser.read(
+        //         Path.of("assets/story/prologue/opening.eml")
+        //     );
+        // } catch (IOException e) {
+        //     throw new IllegalStateException(
+        //         "Unable to load opening cinematic.", e
+        //     );
+        // }
 
-        // Crawl crawl = new Crawl(
-        //     screen,
-        //     renderer,
-        //     prologue
-        //     //180
-        // );
+        
 
         try {
             
-            screen.clear();
-            renderer.render(screen);
+        //     screen.clear();
+        //     renderer.render(screen);
 
             
-            Music music = null;
+        //     Music music = null;
 
-            try {
-                music = new Music(
-                    Path.of("assets/audio/music/prologue2.wav")
-                );
+        //     try {
+        //         music = new Music(
+        //             Path.of("assets/audio/music/prologue2.wav")
+        //         );
 
-                music.crossfade(2000);
-                music.volume(0.25);
-                // music.play();
+        //         music.crossfade(2000);
+        //         music.volume(0.25);
+        //         // music.play();
 
-            } catch (IOException |
-                    UnsupportedAudioFileException |
-                    LineUnavailableException |
-                    UnsupportedOperationException e) {
+        //     } catch (IOException |
+        //             UnsupportedAudioFileException |
+        //             LineUnavailableException |
+        //             UnsupportedOperationException e) {
 
-                System.err.println(
-                    "[IPCE] Music unavailable: " + e.getMessage()
-                );
-            }
+        //         System.err.println(
+        //             "[IPCE] Music unavailable: " + e.getMessage()
+        //         );
+        //     }
 
-            try {
-                // crawl.play();
-                Thread.sleep(100); // Simulate a frame delay
-            } finally {
-                if (music != null) {
-                    music.close();
-                }
-            }            
+        //     // Crawl crawl = new Crawl(
+        //     //     screen,
+        //     //     renderer,
+        //     //     prologue
+        //     //     //180
+        //     // );
+
+        //     try {
+        //         // crawl.play();
+        //         Thread.sleep(100); // Simulate a frame delay
+        //     } finally {
+        //         if (music != null) {
+        //             music.close();
+        //         }
+        //     }            
 
             // long start = System.nanoTime();
             // crawl.play();
@@ -134,6 +145,13 @@ public class Game {
 
             screen.clear();
 
+            try (input) {
+                while (running) {
+                    update();
+                    Thread.sleep(33);
+                }
+            }
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
 
@@ -141,93 +159,56 @@ public class Game {
             renderer.end();
         }
 
-        while (running) {
-            update();
-        }
-    }
+        
+    } // end start()
 
     private void update() {
 
         // Placeholder for game update logic
         // For example, you could check for user input, update game state, etc.
-        Screen screen = new Screen(80, 25);
-        Renderer renderer = new Renderer();
-        renderer.begin();
+        
         renderer.color(234, 203, 134);
         screen.clear();
 
         try {
             
             
-            Animation opening = new Animation(140).addRange(
-                "assets/anims/test/opening80x25/plain",
-                "frame_", 1, 24, true, ".txt"
-            );
+            // Animation opening = new Animation(140).addRange(
+            //     "assets/anims/test/opening80x25/plain",
+            //     "frame_", 1, 24, true, ".txt"
+            // );
+            // opening.play(screen, renderer);
+
+            // screen.clear();
+            // screen.write(10, 5, "IPCE: THE ECPIUM CHRONICLES");
+            // screen.write( 10, 8, "SYSTEM ONLINE", 0x8BC7D9 );
+            // screen.write( 10, 10, "PROJECT TERMINATED", 0xCF7777);
+            // // screen.write(10, 12, "THE AGE OF KNOWLEDGE", 0xEACB86);
             
-            opening.play(screen, renderer);
-            screen.clear();
-            screen.write(10, 5, "IPCE: THE ECPIUM CHRONICLES");
-            screen.write( 10, 8, "SYSTEM ONLINE", 0x8BC7D9 );
-            screen.write( 10, 10, "PROJECT TERMINATED", 0xCF7777);
-            // screen.write(10, 12, "THE AGE OF KNOWLEDGE", 0xEACB86);
-            
-            renderer.render(screen);
-            Thread.sleep(3000);
-            
-            try (Input input = new Input()) {
+            // renderer.render(screen);
+            // Thread.sleep(3000);
 
-                int x = 40;
-                int y = 12;
-
-                while (running) {
-                    KeyEvent event = input.poll();
-
-                    if (event != null && event.pressed()) {
-                        switch (event.key()) {
-                            case W, UP -> y = Math.max(0, y - 1);
-                            case S, DOWN -> y = Math.min(screen.height() - 1, y + 1);
-                            case A, LEFT -> x = Math.max(0, x - 1);
-                            case D, RIGHT -> x = Math.min(screen.width() - 1, x + 1);
-                            case ESCAPE -> running = false;
-                            default -> {}
-                        }
-                    }
-
-                    screen.clear();
-                    // if (!running) { break; }
-                    
-                    screen.put(x, y, new Pixel('@', 0xEACB86));
-                    screen.write(2, 1, "IPCE // MOVEMENT TEST");
-                    screen.write(2, 23, "WASD / ARROWS: MOVE   ESC: EXIT");
-
-                    renderer.render(screen);
-
-                    Thread.sleep(33);
-                }
+            switch (gameMode) {
+                case DEBUG -> debug();
+                default -> {}
             }
 
             Thread.sleep(100); // Simulate a frame delay
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
 
-        } catch (IOException e) {
-            System.err.println(
-                "Error occurred during game update: " + e.getMessage()
-            );
-
         } finally {
             
-            try {
-                screen.clear();
-                screen.write(10, 5, "Thank you for playing IPCE: The Ecpium Chronicles!");
-                screen.write( 10, 8, "SYSTEM OFFLINE", 0x8BC7D9 );
-                renderer.render(screen);
-                Thread.sleep(5000); // Simulate a frame delay
-                renderer.end();
+            // try {
+            //     screen.clear();
+            //     screen.write(10, 5, "Thank you for playing IPCE: The Ecpium Chronicles!");
+            //     screen.write( 10, 8, "SYSTEM OFFLINE", 0x8BC7D9 );
+            //     renderer.render(screen);
+            //     Thread.sleep(5000); // Simulate a frame delay
 
-            }  catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            // }  catch (InterruptedException e) {
+            //     Thread.currentThread().interrupt();
+            // }
         } 
     } // end update()
 
@@ -241,6 +222,45 @@ public class Game {
 
     public void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
+    }
+
+    private void debug() {
+
+        KeyEvent event = input.poll();
+
+        if (event != null && event.pressed()) {
+            
+            switch (event.key()) {
+                case W, UP -> dbgPos = new Coord(
+                    dbgPos.x(), Math.max(0, dbgPos.y() - 1)
+                );
+
+                case S, DOWN -> dbgPos = new Coord(
+                    dbgPos.x(), Math.min(screen.height() - 1, dbgPos.y() + 1)
+                );
+
+                case A, LEFT -> dbgPos = new Coord(
+                    Math.max(0, dbgPos.x() - 1), dbgPos.y()
+                );
+
+                case D, RIGHT -> dbgPos = new Coord(
+                    Math.min(screen.width() - 1, dbgPos.x() + 1), dbgPos.y()
+                );
+
+                case ESCAPE -> running = false;
+                default -> {}
+            }
+        }
+
+        screen.clear();
+        
+        screen.put((int) dbgPos.x(), (int) dbgPos.y(), 
+            new Pixel('@', 0xEACB86));
+
+        screen.write(2, 1, "IPCE // MOVEMENT TEST");
+        screen.write(2, 23, "WASD / ARROWS: MOVE   ESC: EXIT");
+
+        renderer.render(screen);
     }
 }
 
