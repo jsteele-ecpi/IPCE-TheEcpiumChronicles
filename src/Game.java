@@ -16,6 +16,9 @@ import engine.audio.Music;
 import engine.input.Input;
 import engine.input.KeyEvent;
 import engine.Coordinate.Coord;
+import engine.seq.Sequence;
+import engine.seq.Sequencer;
+import java.time.Duration;
 
 public class Game {
 
@@ -38,114 +41,63 @@ public class Game {
         // this.gameMode = GameMode.INITIALIZATION;
     }
 
+    private void boot() throws Exception {
+
+        Animation anim = new Animation(120).addRange(
+            "assets/img/boot/boot_anim4", "frame", 
+            1,  24, true, ".txt");
+
+        try (Audio audio = new Audio()) {
+
+            // .add(() -> == using the functional interface lambda
+            Sequence seq = new Sequence()
+                .add(() -> audio.play(
+                        Path.of("assets/audio/sfx/ipce-awaken.wav"),
+                        false
+                    ), Duration.ofMillis(100)
+                )
+                .add(() -> anim.play(screen, renderer
+                    ), Duration.ofMillis(0)
+                );
+                
+            new Sequencer().play(seq);
+        }
+    }
+
     public void start() throws IOException, InterruptedException{
+
         running = true;
-        List<String> prologue;
         renderer.begin();
         renderer.color(234, 203, 134);
-
-        //opening boot scene with sfx and animation of the signal logo
-        // try (Audio audio = new Audio()) {
-
-        //     Animation boot = new Animation(120)
-        //         .addRange(
-        //             "assets/img/boot/boot_anim4",
-        //             "frame", 1, 24, true, ".txt"
-        //         );
-
-        //     Thread.sleep(100); // Simulate a frame delay
-
-        //     //testing if audio will play better after boot sequence
-        //     audio.play(
-        //         Path.of("assets/audio/sfx/ipce-awaken.wav"),
-        //         false
-        //     );
-            
-        //     Thread.sleep(500);
-        //     boot.play(screen, renderer);
-
+        
+        // opening boot scene with sfx and animation of the signal logo
+        // try {
+        //     boot();
         // } catch (Exception e) {
         //     e.printStackTrace();
-        //     Thread.sleep(10000);
         // }
-
-        // try {
-        //     prologue = Parser.read(
-        //         Path.of("assets/story/prologue/opening.eml")
-        //     );
-        // } catch (IOException e) {
-        //     throw new IllegalStateException(
-        //         "Unable to load opening cinematic.", e
-        //     );
-        // }
-
-        
 
         try {
-            
-        //     screen.clear();
-        //     renderer.render(screen);
 
-            
-        //     Music music = null;
-
-        //     try {
-        //         music = new Music(
-        //             Path.of("assets/audio/music/prologue2.wav")
-        //         );
-
-        //         music.crossfade(2000);
-        //         music.volume(0.25);
-        //         // music.play();
-
-        //     } catch (IOException |
-        //             UnsupportedAudioFileException |
-        //             LineUnavailableException |
-        //             UnsupportedOperationException e) {
-
-        //         System.err.println(
-        //             "[IPCE] Music unavailable: " + e.getMessage()
-        //         );
-        //     }
-
-        //     // Crawl crawl = new Crawl(
-        //     //     screen,
-        //     //     renderer,
-        //     //     prologue
-        //     //     //180
-        //     // );
-
-        //     try {
-        //         // crawl.play();
-        //         Thread.sleep(100); // Simulate a frame delay
-        //     } finally {
-        //         if (music != null) {
-        //             music.close();
-        //         }
-        //     }            
-
-            // long start = System.nanoTime();
-            // crawl.play();
-            // long elapsed = System.nanoTime() - start;
-
-            // System.err.printf(
-            //     "[IPCE] Crawl duration: %.3f seconds%n",
-            //     elapsed / 1_000_000_000.0
-            // );
-
-            // String report = String.format(
-            //     "Crawl duration: %.3f seconds%n",
-            //     elapsed / 1_000_000_000.0
-            // );
-
-            // java.nio.file.Files.writeString(
-            //     java.nio.file.Path.of("debug/logs/crawl-timing.log"),
-            //     report
-            // );
+            // try {
+            //     boot();
+            // } catch (Exception e) {
+            //     e.printStackTrace();
+            //     Thread.sleep(10000);
+            //     running = false;
+            // }
 
             screen.clear();
-
             try (input) {
+
+                try {
+                    boot();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Thread.sleep(10000);
+                    running = false;
+                }
+
                 while (running) {
                     update();
                     Thread.sleep(33);
@@ -157,9 +109,7 @@ public class Game {
 
         } finally {
             renderer.end();
-        }
-
-        
+        }  
     } // end start()
 
     private void update() {

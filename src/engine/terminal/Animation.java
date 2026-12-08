@@ -51,7 +51,7 @@ public final class Animation {
         }
 
         if (reverse && from != to) {
-            for (int i = to - step; i != from - step; i -= step) {
+            for (int i = to - step; i != from; i -= step) {
                 String filename = String.format(
                     "%s/%s%02d%s", directory, prefix, i, ext
                 );
