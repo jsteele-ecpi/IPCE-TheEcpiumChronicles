@@ -58,7 +58,7 @@ javac -version
 Clone the repository:
 
 ```bash
-git clone https://github.com/<username>/IpceEcpiumChronicles.git
+git clone https://github.com/jsteele_ecpi/IpceEcpiumChronicles.git
 cd IpceEcpiumChronicles
 ```
 
