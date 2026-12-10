@@ -12,4 +12,11 @@ public record KeyEvent(
         INSERT, DELETE, HOME, END, PAGE_UP, PAGE_DOWN, CAPS_LOCK, NUM_LOCK, PRINT_SCREEN,
         CONTEXT_MENU, LEFT_SHIFT, RIGHT_SHIFT, LEFT_CTRL, RIGHT_CTRL, LEFT_ALT, RIGHT_ALT,
     }
+
+
+    public interface Event {
+    
+        
+    }
+
 }

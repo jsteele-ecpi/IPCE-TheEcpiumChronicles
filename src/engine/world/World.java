@@ -19,19 +19,14 @@ public class World {
 
     private final Random rand = new Random(SEED);
     
-    public String name;
-    public String galaxy;
+    public String name, galaxy;
 
-    private double stability;
-    private double energy;
-    private double integrity;
+    private double
+        mass, diameter, density,
+        stability,  energy, integrity;
 
     private Weather weather;
     private Time time;
-
-    private double mass;
-    private double diameter;
-    private double density;
 
     private Coord3d there;
     // private Coord3d target;

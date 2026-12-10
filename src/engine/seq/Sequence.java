@@ -10,14 +10,13 @@ public class Sequence {
     @FunctionalInterface 
     public interface Action { void run() throws Exception; }
 
-    private enum Priority { HIGH, MID, LOW, NO }
-    
+    public  enum Priority { HIGH, MID, LOW, NO }
     public record Cue(Action action, Duration delay, Priority priority) { }
+
     private final List<Cue> cues = new ArrayList<>();
 
     public Sequence add(
         Action action, Duration delay, Priority priority) {
-
             cues.add(new Cue(action, delay, priority)); return this;
     }
 

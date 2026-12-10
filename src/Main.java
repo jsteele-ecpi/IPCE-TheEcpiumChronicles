@@ -4,12 +4,16 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
+
 public class Main {
 
     private static final String DEBUG = "--debug";
     private static final String TERMINAL_CHILD = "--terminal-child";
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException, InterruptedException,
+        UnsupportedAudioFileException, LineUnavailableException {
 
         if (Arrays.asList(args).contains(DEBUG)
             || Arrays.asList(args).contains(TERMINAL_CHILD)) {

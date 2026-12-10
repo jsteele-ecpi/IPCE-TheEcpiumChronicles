@@ -2,8 +2,13 @@ package engine.seq;
 
 import engine.seq.Sequence;
 import java.util.Queue;
-import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayDeque;
+import java.util.Deque;
+import java.awt.Frame;
+
 import engine.TimeSource;
 
 public class Sequencer {
@@ -13,51 +18,36 @@ public class Sequencer {
     public  enum Approach { BEFORE, DURING, AFTER }
 
     private final Queue<Sequence> seqs = new ArrayDeque<>();
-    
-    private double deltaT;
-    private final Clock clock = new Clock();
-    
     private State state = State.STANDBY;
+    private double deltaT;
 
-    private static class Clock implements TimeSource {
+    private static class Context {
+        private final Queue<Sequence> pending = new ArrayDeque<>();
+        private final Deque<Frame> stack = new ArrayDeque<>();
+    }
+
+    private static class SeqClock implements TimeSource {
 
         private long lastTick;
         private double delta;
 
-        private Clock() {
-            lastTick = System.nanoTime();
-        }
+        private SeqClock() { lastTick = System.nanoTime(); }
 
         @Override
-        public double getDelta() {
-            return delta;
-        }
+        public double getDelta() { return delta; }
 
         private void update() {
-            long now = System.nanoTime();
-
-            delta = (now - lastTick) / 1_000_000_000.0;
+            long now = System.nanoTime(); // immune to OS system-clock adjustments or NTP syncs
+            delta = (now - lastTick) / 1_000_000_000.0; // nanosecond
             lastTick = now;
         }
 
-        private void reset() {
-            lastTick = System.nanoTime();
-            delta = 0;
-        }
+        private void reset() { lastTick = System.nanoTime(); delta = 0; }
     }
 
-    public void add(Sequence seq) {
-        seqs.add(seq);
-    }
-
-    public State getState() {
-        return state;
-    }
-
-    public int pending() {
-        return seqs.size();
-    }
-
+    public void add(Sequence seq) { seqs.add(seq); }
+    public State getState() { return state; }
+    public int pending() { return seqs.size(); }
 
     public void play(Sequence seq) throws Exception {
         state = State.RUNNING;
@@ -72,11 +62,7 @@ public class Sequencer {
             state = State.COMPLETE;
 
         } finally {
-            if (state == State.RUNNING) {
-                state = State.STANDBY;
-            }
+            if (state == State.RUNNING) { state = State.STANDBY; }
         }
-    }
-
-
+    } // end play()
 }
