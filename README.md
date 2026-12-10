@@ -59,7 +59,6 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/jsteele_ecpi/IPCE-TheEcpiumChronicles.git
-cd IpceEcpiumChronicles
 ```
 
 ## Build & Run
