@@ -1,4 +1,4 @@
-package engine.dialogue;
+package engine.uiux;
 
 import engine.terminal.Screen;
 
